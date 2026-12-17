@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parent
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--full', action='store_true', help='Recompute and verify tables 1-3')
+    parser.add_argument('--full', action='store_true', help='Verify tables 1-3 and run the deadline and margin checks')
+    parser.add_argument('--deadline', action='store_true', help='Run deadline and margin checks')
     parser.add_argument('--inet', action='store_true', help='Build and run OMNeT++ and INET on Linux')
     args = parser.parse_args()
     if sys.version_info < (3,10) or not __debug__:
@@ -40,6 +41,9 @@ def main():
             if actual.splitlines() != expected.splitlines():
                 raise ValueError(f'Result differs from results/{name}')
         print('PASS: tables 1-3', flush=True)
+    if args.full or args.deadline:
+        run('deadline.py')
+        print('PASS: deadline and margin', flush=True)
     if args.inet:
         (work / 'inet').mkdir()
         for p in (ROOT / 'inet').iterdir():
