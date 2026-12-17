@@ -1,0 +1,4 @@
+start_ns,end_exclusive_ns,feedback_open,video_open
+0,19000,0,1
+19000,34000,1,0
+34000,1000000,0,1

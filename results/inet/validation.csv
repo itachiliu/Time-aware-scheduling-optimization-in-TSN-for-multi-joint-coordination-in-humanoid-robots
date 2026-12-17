@@ -1,0 +1,4 @@
+config,feedback_count,max_error_ns,inet_video,python_video
+Wide,12000,0,79000,79000
+Split,12000,0,80000,80000
+Compact,12000,0,81000,81000
