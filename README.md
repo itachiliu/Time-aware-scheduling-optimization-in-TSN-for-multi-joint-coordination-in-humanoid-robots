@@ -1,9 +1,31 @@
-# JCWS 实验结果
+# JCWS 调度实验
 
-《面向人形机器人多关节协同的TSN时间感知调度优化方法》的补充材料。
+《面向人形机器人多关节协同的TSN时间感知调度优化方法》的实验代码与结果。实验使用合成流量，模拟多个关节反馈与视频流共享一个交换机出口的场景。
 
-- [表 1　12 关节基准工况下的调度结果](results/table1.csv)
-- [表 2　不同门控粒度下的可行配置数](results/table2.csv)
-- [表 3　关节数量与连续发送所需的窗口](results/table3.csv)
+## 复现论文表格
 
-以上数据来自单出口网络仿真。实验条件与指标定义见论文第 3 节。
+下载仓库并解压，在包含 `reproduce.py` 的目录打开终端。使用 Python 3.10 或更高版本，仅需标准库，无需机器人或 TSN 设备。Windows 下可将 `python` 换成 `py`。
+
+```bash
+python reproduce.py --full
+```
+
+程序先运行 JCWS 算例及小规模穷举测试，再计算调度对照、门控粒度和关节数量实验。看到 `PASS: tables 1-3` 表示三张表与仓库中的结果一致。每次运行的输出保存在新的 `build/run-*` 目录中。若只需快速自检，运行 `python reproduce.py`。
+
+| 论文结果 | 参考数据 |
+| --- | --- |
+| 表 1　12 关节基准工况下的调度结果 | [table1.csv](results/table1.csv) |
+| 表 2　不同门控粒度下的可行配置数 | [table2.csv](results/table2.csv) |
+| 表 3　关节数量与连续发送所需的窗口 | [table3.csv](results/table3.csv) |
+
+[JCWS 实现](src/jcws.py)与[仿真参数](src/study.py)位于 `src/`。代码中的 `Compact` 对应 JCWS。ATAS 对照采用 [Máté 等人的单帧周期流方法](https://doi.org/10.1007/s10922-022-09688-y)。实验条件与指标定义见论文第 3 节。
+
+## 可选的跨平台验证
+
+在 Linux 下使用 OMNeT++ 6.2.0 和 INET 4.6.0。先在 OMNeT++ 根目录执行 `source setenv`，再将 `INET_ROOT` 设为已编译的 INET 根目录，确保已启用 Queueing 和 Clock 模块。回到项目根目录运行以下命令。
+
+```bash
+python3 reproduce.py --inet
+```
+
+程序生成输入序列，编译并运行 [inet/](inet/) 中的模型，核对 4 种方案的反馈帧完成时刻和视频帧计数。看到 `PASS: cross-platform comparison` 表示核对通过。
