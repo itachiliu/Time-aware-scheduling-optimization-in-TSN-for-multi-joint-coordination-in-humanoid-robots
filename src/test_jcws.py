@@ -5,28 +5,29 @@ def exhaustive(u,c,h,d):
     # Enumerate realizable arrivals as well as every start and width.
     arrivals=[sorted(a) for a in product(*(range(b+1) for b in u))]
     feasible=[]
-    ordinary=False
+
     for s in range(0,d+1,h):
         for w in range(h,d-s+1,h):
             ok=True
-            continuous=True
+            worst=0
             for a in arrivals:
                 t=s
                 for x in a:
-                    if t<x: continuous=False
                     t=max(x,t)+c
+                worst=max(worst,t-s-len(u)*c)
                 if t>s+w:
                     ok=False
                     break
             if ok:
-                ordinary=True
-                if continuous: feasible.append((s,w))
-    return min(feasible,default=None),ordinary
+                feasible.append((w,s+w,s,worst))
+    return min(feasible,default=None)
 
 def main():
     x=example()
     assert x.gates==((0,19000,0,1),(19000,34000,1,0),(34000,1000000,0,1))
-    assert jcws([4000,27500]*6,1184,1000,35000,1000000).status=='DEADLINE_ONLY'
+    q=jcws([4000,27500]*6,1184,1000,35000,1000000)
+    assert (q.status,q.worst_idle)==('OK',396)
+    assert q.gates==((0,20000,0,1),(20000,35000,1,0),(35000,1000000,0,1))
     assert jcws([4000,26000]*8,1184,1000,35000,1000000).status=='INFEASIBLE'
     count=0
     for n in range(1,4):
@@ -34,12 +35,13 @@ def main():
             for c,h,d in product((1,2),(1,2,3),(4,5,6,7)):
                 x=jcws(reversed(u),c,h,d,12)
                 assert x==jcws(u,c,h,d,12,presorted=True)
-                pair,ordinary=exhaustive(u,c,h,d)
-                assert x.status==('OK' if pair else 'DEADLINE_ONLY' if ordinary else 'INFEASIBLE')
-                if pair:
-                    assert pair==(x.start,x.width)
+                best=exhaustive(u,c,h,d)
+                assert x.status==('OK' if best else 'INFEASIBLE')
+                if best:
+                    assert best==(x.width,x.end,x.start,x.worst_idle)
                     assert sum(b-a for a,b,_,_ in x.gates)==12
                     assert [(a,b) for a,b,f,v in x.gates if f]==[(x.start,x.end)]
+                    assert all(a<b and v+f==1 for a,b,f,v in x.gates)
                 else: assert not x.gates
                 count+=1
     print('All-arrival exhaustive tests passed:',count)

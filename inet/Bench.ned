@@ -9,6 +9,7 @@ simple TraceSource
 {
     parameters:
         string outputName;
+        string inputName = default("arrivals.txt");
     gates:
         output out;
 }

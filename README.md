@@ -16,9 +16,9 @@ python reproduce.py --full
 | --- | --- |
 | 表 1　12 关节基准工况下的调度结果 | [table1.csv](results/table1.csv) |
 | 表 2　不同门控粒度下的可行配置数 | [table2.csv](results/table2.csv) |
-| 表 3　关节数量与连续发送所需的窗口 | [table3.csv](results/table3.csv) |
+| 表 3　关节数量与 JCWS 候选窗口 | [table3.csv](results/table3.csv) |
 
-[JCWS 实现](src/jcws.py)与[仿真参数](src/study.py)位于 `src/`。代码中的 `Compact` 对应 JCWS。ATAS 对照采用 [Máté 等人的单帧周期流方法](https://doi.org/10.1007/s10922-022-09688-y)。实验条件与指标定义见论文第 3 节。
+[JCWS 实现](src/jcws.py)与[仿真参数](src/study.py)位于 `src/`。代码中的 `Compact` 对应 JCWS。算法先最小化窗宽，再选最早关门时刻。所有可行配置均返回门控列表，`worst_idle` 记录从开门到末帧完成前的最大累计空闲时间（ns）。不可行时只给出诊断值。ATAS 对照采用 [Máté 等人的单帧周期流方法](https://doi.org/10.1007/s10922-022-09688-y)。实验条件与指标定义见论文第 3 节。
 
 ## 单独复现截止时间与裕量实验
 
@@ -41,4 +41,4 @@ python reproduce.py --deadline
 python3 reproduce.py --inet
 ```
 
-程序生成输入序列，编译并运行 [inet/](inet/) 中的模型，核对基准工况下 4 种方案的反馈帧完成时刻和视频帧计数。看到 `PASS: cross-platform comparison` 表示核对通过。
+程序生成输入序列，编译并运行 [inet/](inet/) 中的模型，核对基准工况下 4 种方案的反馈帧完成时刻和视频帧计数，并在 `Waiting` 配置下验证允许窗内等待的情形。看到 `PASS: cross-platform comparison` 表示核对通过。

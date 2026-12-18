@@ -39,17 +39,18 @@ def grid():
     for h in (250, 500, 1000, 2000):
         group = [r for r in records if int(r['h_ns']) == h]
         rows.append([f'{h/1000:.2f}', len(group), sum(int(r['no_idle_ok']) for r in group),
-                     sum(int(r['deadline_only_ok']) for r in group)])
+                     sum(int(r['jcws_ok']) for r in group)])
     rows.append(['合计', *[sum(r[j] for r in rows) for j in (1,2,3)]])
-    write(2, ['门控粒度（μs）','测试数','连续且按时','仅要求按时'], rows)
+    write(2, ['门控粒度（μs）','测试数','强制连续','JCWS可行'], rows)
 
 def scale():
     rows = []
     for r in read('candidates'):
         rows.append([r['joints'], int(r['start_ns'])//1000, int(r['width_ns'])//1000,
                      format(int(r['worst_finish_ns'])/1000, '.3f'),
+                     format(int(r['worst_idle_ns'])/1000, '.3f'),
                      '可行' if r['status']=='OK' else '不可行'])
-    write(3, ['关节数','候选起点（μs）','候选窗宽（μs）','候选完成时刻（μs）','可行性'], rows)
+    write(3, ['关节数','候选起点（μs）','候选窗宽（μs）','最坏完成时刻（μs）','最大累计空闲（μs）','可行性'], rows)
 
 if __name__ == '__main__':
     baseline()

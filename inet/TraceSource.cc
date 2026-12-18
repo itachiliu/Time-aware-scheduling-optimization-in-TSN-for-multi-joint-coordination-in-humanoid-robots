@@ -8,7 +8,7 @@ class TraceSource : public cSimpleModule, public cListener {
     std::ifstream data;
     int cycle=0, video=0;
     void initialize() override {
-        data.open("arrivals.txt");
+        data.open(par("inputName").stringValue());
         log_.open(par("outputName").stringValue());
         if (!data || !log_) throw cRuntimeError("Cannot open input or output");
         getParentModule()->getSubmodule("link")->subscribe("packetPushed",this);

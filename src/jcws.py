@@ -14,13 +14,14 @@ class Schedule:
     earliest_close: int
     status: str
     gates: tuple
+    worst_idle: int
     @property
     def end(self):
         return self.start+self.width
 
 def jcws(bounds,tau,h,deadline,period,*,presorted=False):
-    """The list of bounds specifies one frame per joint. Candidate start/width
-    are diagnostic values only unless status is OK. No automatic fallback."""
+    """The list of bounds specifies one frame per joint. Use gates only when status is OK.
+    worst_idle counts waiting from opening through the last frame, not tail slack."""
     u=list(bounds)
     if not u or any(type(t)!=int or t<0 for t in u):
         raise ValueError("Nonempty nonnegative integer bounds required")
@@ -35,12 +36,14 @@ def jcws(bounds,tau,h,deadline,period,*,presorted=False):
     for i,bound in enumerate(u):
         r=max(r,bound-i*tau)
     busy=len(u)*tau
-    s,w,e=up(r,h),up(busy,h),up(r+busy,h)
-    if s+w>deadline:
-        return Schedule(r,s,w,e,"DEADLINE_ONLY" if e<=deadline else "INFEASIBLE",())
+    w,e=up(busy,h),up(r+busy,h)
+    s=e-w
+    wait=max(0,r-s)
+    if e>deadline:
+        return Schedule(r,s,w,e,"INFEASIBLE",(),wait)
     # Adjacent video intervals spanning the cycle boundary are contiguous.
     gates=tuple(t for t in ((0,s,0,1),(s,s+w,1,0),(s+w,period,0,1)) if t[0]<t[1])
-    return Schedule(r,s,w,e,"OK",gates)
+    return Schedule(r,s,w,e,"OK",gates,wait)
 
 def example():
     return jcws([4000,26000]*6,1184,1000,35000,1000000)
